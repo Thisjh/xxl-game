@@ -248,7 +248,11 @@ function renderMap(){const g=document.getElementById('map-grid');g.innerHTML='';
     g.appendChild(d)}
   renderHUD()}
 
-function rollDice(){if(rolling||!running||m.pos>=12)return;rolling=true;
+function rollDice(){if(rolling||!running)return;
+  if(m.pos>=12){const q=document.getElementById('quiz-mask'),r=document.getElementById('result-mask'),s=document.getElementById('shop-mask');
+    if(!q.classList.contains('hidden')||!r.classList.contains('hidden')||!s.classList.contains('hidden'))return;
+    askBoss();return}
+  rolling=true;
   const btn=document.getElementById('roll-btn');btn.disabled=true;let ticks=0;
   const timer=setInterval(()=>{document.getElementById('dice-val').textContent=1+Math.floor(Math.random()*3);
     if(++ticks>=9){clearInterval(timer);const steps=1+Math.floor(Math.random()*3);
@@ -262,7 +266,8 @@ function arrive(){const t=CELLS[m.pos-1].t;
   if(t==='chest'){const n=6+Math.floor(Math.random()*5);addCoins(n);sfx.coin();toast('宝箱：+'+n+' 金币');renderHUD()}
   else if(t==='rest'){const keys=['hint','skip','double'];const k=keys[Math.floor(Math.random()*3)];
     m.items[k]=(m.items[k]||0)+1;saveMap();renderHUD();toast('休息一下：获得 1 张'+({hint:'提示卡',skip:'跳过卡',double:'双倍卡'}[k]))}
-  else if(t==='jump'){const to=Math.min(12,m.pos+2);m.pos=to;saveMap();renderMap();toast('传送：前进到第 '+to+' 格')}
+  else if(t==='jump'){const to=Math.min(12,m.pos+2);m.pos=to;saveMap();renderMap();toast('传送：前进到第 '+to+' 格');
+    setTimeout(()=>{if(CELLS[m.pos-1].t!=='jump')arrive()},520)}
   else if(t==='shop'){show('shop-mask',true)}
   else if(t==='quiz'){askQuiz(1,null)}
   else if(t==='boss'){askBoss()}
