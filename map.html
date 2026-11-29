@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>口算冒险 · 12 格半图关</title>
+<style>
+:root{
+  --lav:#DCD0F3; --cream:#FCE7E4; --cyan:#3FCBDD; --gold:#FFC94D; --ink:#4C3D6B;
+  --bg1:#EDE3FA; --bg2:#FCE7E4; --card:#FFFAF6; --accent:#F06E96;
+  --line:rgba(76,61,107,.14); --soft:rgba(255,255,255,.72);
+  --r:18px; --sh:0 8px 20px rgba(76,61,107,.14);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;height:100%;overflow:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+button{font-family:inherit;cursor:pointer;border:0;outline:0}
+.hidden{display:none!important}
+#app{position:relative;width:100%;height:100dvh;overflow:hidden}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 18px)}
+.back{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:5;width:44px;height:44px;border-radius:50%;
+  background:var(--soft);border:1px solid var(--line);color:var(--ink);font-size:20px;line-height:42px;text-align:center}
+.wrap{max-width:460px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+h1{font-size:24px;font-weight:700;text-align:center;margin:34px 0 2px;color:var(--ink);letter-spacing:1px}
+h2{font-size:17px;font-weight:600;margin:0 0 10px}
+.sub{text-align:center;font-size:13px;color:var(--muted-ink,#8B7BA8);margin:0 0 18px}
+.label{font-size:13px;font-weight:600;margin:14px 0 8px;opacity:.8}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;font-weight:600}
+#map-screen .topbar{padding-left:42px}
+.pill{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.grid-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.topic{background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:12px 10px;text-align:left;min-height:66px}
+.topic.on{border-color:var(--cyan);background:#fff;box-shadow:0 0 0 3px rgba(63,203,221,.18)}
+.topic b{display:block;font-size:15px;font-weight:600}
+.topic span{display:block;font-size:12px;opacity:.65;margin-top:3px}
+.big-btn{width:100%;height:56px;border-radius:16px;background:linear-gradient(180deg,#FFD9A8,#F5A25D);color:#fff;
+  font-size:19px;font-weight:700;box-shadow:0 5px 0 #D98436,0 10px 20px rgba(76,61,107,.18);margin-top:16px}
+.big-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #D98436}
+.tip{font-size:12px;line-height:1.6;opacity:.7;margin-top:12px}
+
+/* 地图 */
+.map-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.cell{position:relative;aspect-ratio:1/1;border-radius:12px;background:var(--lav);border:1.5px solid rgba(255,255,255,.9);
+  box-shadow:0 3px 8px rgba(76,61,107,.14);display:flex;align-items:center;justify-content:center;flex-direction:column}
+.cell .num{position:absolute;top:3px;left:5px;font-size:10px;opacity:.55}
+.cell .glyph{font-size:19px;font-weight:700;line-height:1}
+.cell.chest{background:var(--gold)} .cell.shop{background:#FFD6E5}
+.cell.rest{background:#BEEAE8} .cell.jump{background:#BBD9FF} .cell.boss{background:var(--accent);color:#fff}
+.cell.start{background:#CDBBE9}
+.cell.done{opacity:.55}
+.cell.here{outline:3px solid var(--cyan);outline-offset:2px;z-index:2}
+.pet{position:absolute;width:26px;height:26px;bottom:-8px;left:50%;transform:translateX(-50%);filter:drop-shadow(0 2px 3px rgba(76,61,107,.3))}
+.dice-row{display:flex;align-items:center;gap:12px;margin-top:14px}
+.dice{width:72px;height:72px;flex:0 0 72px;border-radius:18px;background:#fff;border:2px solid var(--ink);
+  display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;box-shadow:0 5px 0 rgba(76,61,107,.25)}
+.roll-btn{flex:1;height:72px;border-radius:18px;background:linear-gradient(180deg,#8FE3EC,#3FCBDD);color:#fff;font-size:18px;font-weight:700;
+  box-shadow:0 5px 0 #23A6B8,0 10px 20px rgba(76,61,107,.16)}
+.roll-btn:disabled{opacity:.5}
+.items-row{display:flex;gap:8px;margin-top:12px}
+.item{flex:1;min-width:0;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;line-height:1.3}
+.item b{display:block;font-size:15px;font-weight:700}
+.item:disabled{opacity:.35}
+
+/* 弹窗 */
+.mask{position:absolute;inset:0;background:rgba(76,61,107,.45);z-index:10;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{width:100%;max-width:400px;background:var(--card);border-radius:22px;border:1px solid var(--line);box-shadow:0 16px 40px rgba(76,61,107,.3);padding:18px}
+.q-text{font-size:38px;font-weight:700;text-align:center;letter-spacing:2px;margin:12px 0 18px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{height:66px;border-radius:16px;background:linear-gradient(180deg,#fff,var(--lav));border:2px solid var(--line);font-size:26px;font-weight:700;color:var(--ink)}
+.opt:active{transform:scale(.97)}
+.opt.right{background:#BEEAE8;border-color:var(--cyan)}
+.opt.wrong{background:#FFD6E5;border-color:var(--accent)}
+.opt.gone{opacity:.25;text-decoration:line-through}
+.q-tools{display:flex;gap:8px;margin-top:14px}
+.q-tools button{flex:1;height:40px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:13px;font-weight:600}
+.msg{text-align:center;min-height:22px;font-size:14px;font-weight:600;margin-top:10px}
+.msg.ok{color:#189CAA} .msg.no{color:#D9537C}
+.stars{text-align:center;font-size:36px;letter-spacing:6px;margin:6px 0}
+.stat-line{display:flex;justify-content:space-between;font-size:14px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.shop-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.shop-row{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.shop-row b{font-size:14px} .shop-row span{font-size:12px;opacity:.7;display:block}
+.buy{border-radius:999px;padding:8px 14px;background:var(--gold);font-size:13px;font-weight:700}
+.close{margin-top:8px;width:100%;height:46px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font-size:15px;font-weight:600}
+.toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:30;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app">
+  <button class="back" onclick="goHome()">‹</button>
+
+  <div class="screen" id="setup">
+    <div class="wrap">
+      <h1>口算冒险</h1>
+      <p class="sub">12 格半图关 · 大约 4 分钟走完</p>
+      <div class="card">
+        <div class="topbar"><span class="pill">金币 <b id="setup-coins">0</b></span><span class="pill">累计通关 <b id="setup-plays">0</b></span></div>
+        <div class="label">今天练什么</div>
+        <div class="grid-topics" id="topics"></div>
+        <button class="big-btn" onclick="startRun()">开始冒险</button>
+        <p class="tip">整张地图的口算题都按你选的内容出。答错不倒退，同一题会换个顺序再问一次。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="map-screen">
+    <div class="wrap">
+      <div class="card">
+        <div class="topbar">
+          <span class="pill">金币 <b id="hud-coins">0</b></span>
+          <span class="pill">星星 <b id="hud-stars">0</b></span>
+          <span class="pill">位置 <b id="hud-pos">1</b>/12</span>
+        </div>
+        <div class="grid-topics" id="map-grid" style="grid-template-columns:repeat(6,minmax(0,1fr))"></div>
+        <div class="dice-row">
+          <div class="dice" id="dice-val">1</div>
+          <button class="roll-btn" id="roll-btn" onclick="rollDice()">掷骰子</button>
+        </div>
+        <div class="items-row">
+          <button class="item" id="item-hint" onclick="useItem('hint')"><b>0</b>提示卡</button>
+          <button class="item" id="item-skip" onclick="useItem('skip')"><b>0</b>跳过卡</button>
+          <button class="item" id="item-double" onclick="useItem('double')"><b>0</b>双倍卡</button>
+        </div>
+        <p class="tip" id="map-tip">答对题目可以再掷一次，连对就能连着走。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mask hidden" id="quiz-mask">
+    <div class="modal">
+      <h2 id="quiz-title">算一算</h2>
+      <div class="q-text" id="q-text">7 + 5 = ?</div>
+      <div class="opts" id="q-opts"></div>
+      <div class="q-tools">
+        <button onclick="useItem('hint')">提示</button>
+        <button onclick="useItem('skip')">跳过</button>
+        <button onclick="useItem('double')">双倍</button>
+      </div>
+      <div class="msg" id="q-msg"></div>
+      <button class="close hidden" id="q-next" onclick="quizNext()">继续</button>
+    </div>
+  </div>
+
+  <div class="mask hidden" id="shop-mask">
+    <div class="modal">
+      <h2>道具小店</h2>
+      <div class="shop-list">
+        <div class="shop-row"><div><b>提示卡</b><span>划掉一个错误答案 · 5 金币</span></div><button class="buy" onclick="buy('hint',5)">购买</button></div>
+        <div class="shop-row"><div><b>跳过卡</b><span>直接通过一道题 · 8 金币</span></div><button class="buy" onclick="buy('skip',8)">购买</button></div>
+        <div class="shop-row"><div><b>双倍卡</b><span>本题答对得双倍星 · 10 金币</span></div><button class="buy" onclick="buy('double',10)">购买</button></div>
+      </div>
+      <button class="close" onclick="closeShop()">离开小店</button>
+    </div>
+  </div>
+
+  <div class="mask hidden" id="result-mask">
+    <div class="modal">
+      <h2 style="text-align:center">过关啦</h2>
+      <div class="stars" id="res-stars">★★★</div>
+      <div class="stat-line"><span>本题星星</span><b id="res-got">0</b></div>
+      <div class="stat-line"><span>金币奖励</span><b id="res-coin">0</b></div>
+      <div class="stat-line"><span>答对题数</span><b id="res-right">0</b></div>
+      <button class="big-btn" onclick="againRun()">再玩一次</button>
+      <button class="close" onclick="goHome()">回游戏中心</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MAP_KEY='xxl_map_save_v2', MAIN_KEY='xxl_save_v3';
+const SKIN_COLORS={
+  green:{bg1:'#EDE3FA',bg2:'#FCE7E4',card:'#FFFAF6',accent:'#F06E96',lav:'#DCD0F3',ink:'#4C3D6B'},
+  pink:{bg1:'#FFEAF2',bg2:'#FFE3E8',card:'#FFFAFC',accent:'#F06E96',lav:'#FFD3E4',ink:'#6B3A55'},
+  purple:{bg1:'#E9E0FF',bg2:'#F3E9FF',card:'#FBF8FF',accent:'#A56BE0',lav:'#DCCDF7',ink:'#4B3670'},
+  blue:{bg1:'#DFF3FF',bg2:'#E8F6FF',card:'#FAFDFF',accent:'#4A9BD8',lav:'#CBE7FA',ink:'#2C5573'},
+  orange:{bg1:'#FFF0DC',bg2:'#FFE6D6',card:'#FFFCF7',accent:'#E8874A',lav:'#FFDDB8',ink:'#6B452C'},
+  mint:{bg1:'#E0FAF2',bg2:'#E6F7E8',card:'#F8FFFC',accent:'#3FBFA0',lav:'#C8F0E3',ink:'#2C6154'}
+};
+const TOPICS=[
+  {id:'add10',name:'10 以内加法',desc:'一年级 · 基础'},
+  {id:'sub10',name:'10 以内减法',desc:'一年级 · 基础'},
+  {id:'add20',name:'20 以内进位加',desc:'一年级 · 重点'},
+  {id:'sub20',name:'20 以内退位减',desc:'一年级 · 难点'},
+  {id:'mul25',name:'2-5 的口诀',desc:'二年级 · 入门'},
+  {id:'mul69',name:'6-9 的口诀',desc:'二年级 · 重点'},
+  {id:'mulall',name:'全部乘法口诀',desc:'二年级 · 综合'},
+  {id:'div',name:'口诀逆用除法',desc:'三年级 · 提升'}
+];
+const CELLS=[
+  {t:'start'},{t:'quiz'},{t:'quiz'},{t:'chest'},{t:'quiz'},{t:'shop'},
+  {t:'quiz'},{t:'rest'},{t:'quiz'},{t:'jump'},{t:'quiz'},{t:'boss'}
+];
+const DISPLAY=[1,2,3,4,5,6,12,11,10,9,8,7];
+const GLYPH={start:'起',quiz:'题',chest:'宝',shop:'店',rest:'息',jump:'跃',boss:'终'};
+
+function readJSON(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}}
+function defMap(){return{topic:'add10',pos:0,stars:0,items:{hint:1,skip:1,double:0},wrong:{},best:{},plays:0}}
+function loadMap(){const d=defMap(),s=readJSON(MAP_KEY);return Object.assign(d,s,{items:Object.assign(d.items,s.items||{}),wrong:s.wrong||{},best:s.best||{}})}
+let main=readJSON(MAIN_KEY);
+let m=loadMap();
+function saveMap(){try{localStorage.setItem(MAP_KEY,JSON.stringify(m))}catch(e){}}
+function saveMain(){try{localStorage.setItem(MAIN_KEY,JSON.stringify(main))}catch(e){}}
+function coins(){return typeof main.coins==='number'?main.coins:0}
+function addCoins(n){main.coins=coins()+n;saveMain()}
+function applySkin(){const c=SKIN_COLORS[main.skin]||SKIN_COLORS.green;
+  const r=document.documentElement.style;
+  r.setProperty('--bg1',c.bg1);r.setProperty('--bg2',c.bg2);r.setProperty('--card',c.card);
+  r.setProperty('--accent',c.accent);r.setProperty('--lav',c.lav);r.setProperty('--ink',c.ink);}
+function goHome(){location.href='./index.html'}
+function toast(text){const old=document.querySelector('.toast');if(old)old.remove();
+  const d=document.createElement('div');d.className='toast';d.textContent=text;document.getElementById('app').appendChild(d);
+  setTimeout(()=>d.remove(),1600)}
+
+let actx=null;
+function beep(freq,dur,type){try{if(main.sfxOn===false)return;actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  const o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=freq;
+  g.gain.setValueAtTime(.12,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+dur);
+  o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+dur)}catch(e){}}
+const sfx={ok(){beep(660,.16);setTimeout(()=>beep(880,.18),90)},no(){beep(200,.24,'triangle')},
+  roll(){beep(440,.06,'square')},step(){beep(520,.06)},coin(){beep(990,.1);setTimeout(()=>beep(1320,.12),70)}};
+
+function show(id,on){document.getElementById(id).classList.toggle('hidden',!on)}
+function renderTopics(){const box=document.getElementById('topics');box.innerHTML='';
+  TOPICS.forEach(t=>{const b=document.createElement('button');b.className='topic'+(m.topic===t.id?' on':'');
+    b.innerHTML='<b>'+t.name+'</b><span>'+t.desc+'</span>';
+    b.onclick=()=>{m.topic=t.id;saveMap();renderTopics()};box.appendChild(b)})}
+function renderSetup(){document.getElementById('setup-coins').textContent=coins();
+  document.getElementById('setup-plays').textContent=m.plays||0;renderTopics()}
+
+let running=false,rolling=false;
+function startRun(){m.pos=1;m.stars=0;m.items={hint:1,skip:1,double:0};saveMap();running=true;
+  show('setup',false);show('map-screen',true);renderMap();renderHUD()}
+function againRun(){show('result-mask',false);startRun()}
+function renderHUD(){document.getElementById('hud-coins').textContent=coins();
+  document.getElementById('hud-stars').textContent=m.stars;
+  document.getElementById('hud-pos').textContent=m.pos;
+  ['hint','skip','double'].forEach(k=>{document.getElementById('item-'+k).querySelector('b').textContent=m.items[k]||0})}
+const PET_SVG='<svg class="pet" viewBox="0 0 40 40"><path d="M7 15 L9 5 L17 11 Z" fill="#FFE6EE" stroke="#4C3D6B" stroke-width="1.4"/><path d="M33 15 L31 5 L23 11 Z" fill="#FFE6EE" stroke="#4C3D6B" stroke-width="1.4"/><circle cx="20" cy="23" r="13" fill="#FFF4F7" stroke="#4C3D6B" stroke-width="1.4"/><circle cx="15" cy="22" r="1.8" fill="#4C3D6B"/><circle cx="25" cy="22" r="1.8" fill="#4C3D6B"/><path d="M17 28 Q20 31 23 28" fill="none" stroke="#F06E96" stroke-width="1.6" stroke-linecap="round"/></svg>';
+function renderMap(){const g=document.getElementById('map-grid');g.innerHTML='';
+  for(const idx of DISPLAY){const t=CELLS[idx-1].t;const d=document.createElement('div');
+    d.className='cell '+t+(m.pos===idx?' here':'');
+    d.innerHTML='<span class="num">'+idx+'</span><span class="glyph">'+GLYPH[t]+'</span>'+(m.pos===idx?PET_SVG:'');
+    g.appendChild(d)}
+  renderHUD()}
+
+function rollDice(){if(rolling||!running||m.pos>=12)return;rolling=true;
+  const btn=document.getElementById('roll-btn');btn.disabled=true;let ticks=0;
+  const timer=setInterval(()=>{document.getElementById('dice-val').textContent=1+Math.floor(Math.random()*3);
+    if(++ticks>=9){clearInterval(timer);const steps=1+Math.floor(Math.random()*3);
+      document.getElementById('dice-val').textContent=steps;sfx.roll();moveSteps(steps)}} ,60)}
+function moveSteps(steps){let cur=m.pos;
+  const step=()=>{if(steps<=0||cur>=12){m.pos=Math.min(12,cur);saveMap();renderMap();arrive();rolling=false;
+      document.getElementById('roll-btn').disabled=false;return}
+    cur++;steps--;m.pos=cur;saveMap();renderMap();sfx.step();setTimeout(step,210)};
+  setTimeout(step,180)}
+function arrive(){const t=CELLS[m.pos-1].t;
+  if(t==='chest'){const n=6+Math.floor(Math.random()*5);addCoins(n);sfx.coin();toast('宝箱：+'+n+' 金币');renderHUD()}
+  else if(t==='rest'){const keys=['hint','skip','double'];const k=keys[Math.floor(Math.random()*3)];
+    m.items[k]=(m.items[k]||0)+1;saveMap();renderHUD();toast('休息一下：获得 1 张'+({hint:'提示卡',skip:'跳过卡',double:'双倍卡'}[k]))}
+  else if(t==='jump'){const to=Math.min(12,m.pos+2);m.pos=to;saveMap();renderMap();toast('传送：前进到第 '+to+' 格')}
+  else if(t==='shop'){show('shop-mask',true)}
+  else if(t==='quiz'){askQuiz(1,null)}
+  else if(t==='boss'){askBoss()}
+  else{document.getElementById('map-tip').textContent='掷骰子继续前进'}}
+
+function rnd(n){return Math.floor(Math.random()*n)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function genRaw(){let a,b,op,ans;
+  switch(m.topic){
+    case 'add10':a=1+rnd(9);b=1+rnd(10-a);op='+';ans=a+b;break;
+    case 'sub10':a=1+rnd(10);b=1+rnd(a);op='-';ans=a-b;break;
+    case 'add20':a=2+rnd(8);b=(11-a)+rnd(9-(11-a)+1);op='+';ans=a+b;break;
+    case 'sub20':do{a=11+rnd(10);b=1+rnd(9)}while(a%10>=b);op='-';ans=a-b;break;
+    case 'mul25':a=2+rnd(4);b=1+rnd(9);op='×';ans=a*b;break;
+    case 'mul69':a=6+rnd(4);b=1+rnd(9);op='×';ans=a*b;break;
+    case 'mulall':a=2+rnd(8);b=2+rnd(8);op='×';ans=a*b;break;
+    case 'div':{const x=2+rnd(8),y=2+rnd(8);a=x*y;b=x;op='÷';ans=y;break}
+    default:a=1+rnd(9);b=1+rnd(9);op='+';ans=a+b;
+  }
+  return{a,b,op,ans}}
+function parseWrong(k){const p=k.match(/^(\d+)([+\-×÷])(\d+)$/);if(!p)return null;
+  const a=+p[1],op=p[2],b=+p[3];let ans=op==='+'?a+b:op==='-'?a-b:op==='×'?a*b:(a/b);
+  if(!Number.isInteger(ans)||ans<0)return null;return{a,b,op,ans}}
+function makeQ(){let q=null;const keys=Object.keys(m.wrong||{});
+  if(keys.length&&Math.random()<.35){q=parseWrong(keys[rnd(keys.length)])}
+  if(!q)q=genRaw();
+  const set=new Set([q.ans]);const cand=shuffle([q.ans+1,q.ans-1,q.ans+2,q.ans-2,q.ans+10,q.ans-10,q.ans+3,q.ans-3]);
+  for(const c of cand){if(set.size>=4)break;if(c>=0&&c<=200)set.add(c)}
+  while(set.size<4)set.add(q.ans+set.size+1);
+  q.opts=shuffle([...set]);return q}
+
+let qState=null;
+function showQuiz(q,title,onDone){qState={q,onDone,second:false,doubleUsed:false,locked:false};
+  document.getElementById('quiz-title').textContent=title;renderQuestion();
+  show('quiz-mask',true)}
+function renderQuestion(){const q=qState.q;
+  document.getElementById('q-text').textContent=q.a+' '+q.op+' '+q.b+' = ?';
+  document.getElementById('q-msg').textContent=qState.second?'第二次机会，答对依然算通过':'';
+  document.getElementById('q-msg').className='msg';
+  document.getElementById('q-next').classList.add('hidden');
+  const box=document.getElementById('q-opts');box.innerHTML='';
+  q.opts.forEach((v,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=v;
+    b.onclick=()=>answer(v,b);box.appendChild(b)})}
+function answer(v,btn){if(qState.locked)return;qState.locked=true;
+  const q=qState.q,ok=v===q.ans,msg=document.getElementById('q-msg');
+  const key=q.a+q.op+q.b;
+  if(ok){btn.classList.add('right');sfx.ok();msg.textContent=qState.second?'答对啦！':'答对啦！+1 星'+(qState.doubleUsed?' ×2':'');
+    msg.className='msg ok';m.stars+=qState.doubleUsed?2:1;saveMap();renderHUD();
+    if(m.wrong[key]){m.wrong[key]--;if(m.wrong[key]<=0)delete m.wrong[key];saveMap()}
+    qState.result=true;showNext('继续')}
+  else{if(!qState.second){m.wrong[key]=(m.wrong[key]||0)+1;saveMap()}
+    sfx.no();btn.classList.add('wrong');
+    [...document.querySelectorAll('#q-opts .opt')].forEach(b=>{if(+b.textContent===q.ans)b.classList.add('right')});
+    if(!qState.second){msg.textContent='再试一次，这次换个顺序';msg.className='msg no';
+      qState.second=true;showNext('再试一次')}
+    else{msg.textContent='这道题过了，继续走吧';msg.className='msg';qState.result=false;showNext('继续')}}}
+function showNext(label){document.getElementById('q-next').textContent=label;
+  document.getElementById('q-next').classList.remove('hidden')}
+function quizNext(){if(qState&&qState.second&&qState.result===undefined){
+    qState.result=false;qState.locked=false;qState.q.opts=shuffle([...qState.q.opts]);renderQuestion();return}
+  const st=qState;show('quiz-mask',false);qState=null;
+  if(st&&st.onDone)st.onDone(!!st.result);
+  else if(running&&m.pos<12)document.getElementById('map-tip').textContent='再掷一次，连对可以连着走'}
+
+function askQuiz(n,onDone){showQuiz(makeQ(),'算一算',onDone)}
+function askBoss(){let done=0;
+  const next=()=>{if(done>=3){finish();return}
+    showQuiz(makeQ(),'Boss 挑战 · 第 '+(done+1)+'/3 题',()=>{done++;setTimeout(next,260)})};
+  next()}
+function useItem(kind){if(!qState){toast('落到题目格才能用哦');return}
+  if(!(m.items[kind]>0)){toast('没有这张卡了');return}
+  m.items[kind]--;saveMap();
+  if(kind==='double'){qState.doubleUsed=true;toast('双倍卡已启用');renderHUD();return}
+  if(kind==='skip'){qState.onDone&&qState.onDone(false);show('quiz-mask',false);qState=null;
+    toast('跳过成功');document.getElementById('map-tip').textContent='继续掷骰子';return}
+  if(kind==='hint'){const wrongBtns=[...document.querySelectorAll('#q-opts .opt')]
+    .filter(b=>+b.textContent!==qState.q.ans&&!b.classList.contains('gone'));
+    if(wrongBtns.length)wrongBtns[rnd(wrongBtns.length)].classList.add('gone');
+    renderHUD();return}}
+function buy(kind,price){if(coins()<price){toast('金币不够');return}
+  addCoins(-price);m.items[kind]=(m.items[kind]||0)+1;saveMap();renderHUD();toast('购买成功')}
+function closeShop(){show('shop-mask',false);document.getElementById('map-tip').textContent='买好道具，继续掷骰子'}
+
+function finish(){const s=m.stars,rank=s>=10?3:s>=7?2:1,bonus=s*2;
+  addCoins(bonus);m.best[m.topic]=Math.max(m.best[m.topic]||0,rank);m.plays=(m.plays||0)+1;
+  m.pos=0;m.stars=0;saveMap();
+  document.getElementById('res-stars').textContent='★'.repeat(rank)+'☆'.repeat(3-rank);
+  document.getElementById('res-got').textContent=s;
+  document.getElementById('res-coin').textContent=bonus;
+  document.getElementById('res-right').textContent=Math.max(0,Math.ceil(s));
+  show('result-mask',true);sfx.ok()}
+
+function init(){applySkin();renderSetup();renderHUD()}
+init();
+</script>
+</body>
+</html>
