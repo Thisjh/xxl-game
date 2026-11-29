@@ -2082,7 +2082,7 @@ function calcNextStage(){
   startCalcStage(Math.floor(idx/CALC_PER),idx%CALC_PER);
 }
 document.getElementById('home-calc').onclick=()=>{Sound.init();calcScore=0;openCalcLevels();};
-document.getElementById('home-map').onclick=()=>{Sound.init();saveGame();window.location.href='./map.html';};
+document.getElementById('home-map').onclick=()=>{Sound.init();saveGame();window.location.href='./map.html?v='+Date.now();};
 document.getElementById('calc-home').onclick=()=>{exitCalc();openHome();};
 document.getElementById('calc-levels-btn').onclick=()=>{openCalcLevels();};
 document.getElementById('calc-levels-close').onclick=()=>{
