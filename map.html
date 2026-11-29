@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>口算冒险 · 12 格半图关</title>
+<title>口算冒险 · 12/24 格</title>
 <style>
 :root{
   --lav:#DCD0F3; --cream:#FCE7E4; --cyan:#3FCBDD; --gold:#FFC94D; --ink:#4C3D6B;
@@ -97,11 +97,16 @@ h2{font-size:17px;font-weight:600;margin:0 0 10px}
   <div class="screen" id="setup">
     <div class="wrap">
       <h1>口算冒险</h1>
-      <p class="sub">12 格半图关 · 大约 4 分钟走完</p>
+      <p class="sub">口算练习 · 掷骰走格闯关</p>
       <div class="card">
         <div class="topbar"><span class="pill">金币 <b id="setup-coins">0</b></span><span class="pill">累计通关 <b id="setup-plays">0</b></span></div>
         <div class="label">今天练什么</div>
         <div class="grid-topics" id="topics"></div>
+        <div class="label">走多远</div>
+        <div class="grid-topics" id="modes">
+          <button class="topic" id="mode-half" onclick="setMode('half')"><b>12 格半图关</b><span>约 4 分钟 · 轻松</span></button>
+          <button class="topic" id="mode-full" onclick="setMode('full')"><b>24 格完整地图</b><span>约 8-10 分钟 · 题量翻倍</span></button>
+        </div>
         <button class="big-btn" onclick="startRun()">开始冒险</button>
         <p class="tip">整张地图的口算题都按你选的内容出。答错不倒退，同一题会换个顺序再问一次。</p>
       </div>
@@ -114,7 +119,7 @@ h2{font-size:17px;font-weight:600;margin:0 0 10px}
         <div class="topbar">
           <span class="pill">金币 <b id="hud-coins">0</b></span>
           <span class="pill">星星 <b id="hud-stars">0</b></span>
-          <span class="pill">位置 <b id="hud-pos">1</b>/12</span>
+          <span class="pill">位置 <b id="hud-pos">1</b>/<b id="hud-total">24</b></span>
         </div>
         <div class="grid-topics" id="map-grid" style="grid-template-columns:repeat(6,minmax(0,1fr))"></div>
         <div class="dice-row">
@@ -191,18 +196,27 @@ const TOPICS=[
   {id:'mulall',name:'全部乘法口诀',desc:'二年级 · 综合'},
   {id:'div',name:'口诀逆用除法',desc:'三年级 · 提升'}
 ];
-const CELLS=[
-  {t:'start'},{t:'quiz'},{t:'quiz'},{t:'chest'},{t:'quiz'},{t:'shop'},
-  {t:'quiz'},{t:'rest'},{t:'quiz'},{t:'jump'},{t:'quiz'},{t:'boss'}
-];
-const DISPLAY=[1,2,3,4,5,6,12,11,10,9,8,7];
+const MAPS={
+  half:{n:12,cols:6,cells:[
+    {t:'start'},{t:'quiz'},{t:'quiz'},{t:'chest'},{t:'quiz'},{t:'shop'},
+    {t:'quiz'},{t:'rest'},{t:'quiz'},{t:'jump'},{t:'quiz'},{t:'boss'}],
+    display:[1,2,3,4,5,6,12,11,10,9,8,7]},
+  full:{n:24,cols:6,cells:[
+    {t:'start'},{t:'quiz'},{t:'quiz'},{t:'chest'},{t:'quiz'},{t:'shop'},
+    {t:'quiz'},{t:'rest'},{t:'quiz'},{t:'jump'},{t:'quiz'},{t:'quiz'},
+    {t:'chest'},{t:'quiz'},{t:'quiz'},{t:'shop'},{t:'quiz'},{t:'rest'},
+    {t:'quiz'},{t:'jump'},{t:'quiz'},{t:'chest'},{t:'quiz'},{t:'boss'}],
+    display:[1,2,3,4,5,6,12,11,10,9,8,7,13,14,15,16,17,18,24,23,22,21,20,19]}
+};
 const GLYPH={start:'起',quiz:'题',chest:'宝',shop:'店',rest:'息',jump:'跃',boss:'终'};
 
 function readJSON(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}}
-function defMap(){return{topic:'add10',pos:0,stars:0,items:{hint:1,skip:1,double:0},wrong:{},best:{},plays:0}}
+function defMap(){return{topic:'add10',mode:'full',pos:0,stars:0,items:{hint:1,skip:1,double:0},wrong:{},best:{},plays:0}}
 function loadMap(){const d=defMap(),s=readJSON(MAP_KEY);return Object.assign(d,s,{items:Object.assign(d.items,s.items||{}),wrong:s.wrong||{},best:s.best||{}})}
 let main=readJSON(MAIN_KEY);
 let m=loadMap();
+function curMap(){return MAPS[m.mode==='half'?'half':'full']}
+function mapTotal(){return curMap().n}
 function saveMap(){try{localStorage.setItem(MAP_KEY,JSON.stringify(m))}catch(e){}}
 function saveMain(){try{localStorage.setItem(MAIN_KEY,JSON.stringify(main))}catch(e){}}
 function coins(){return typeof main.coins==='number'?main.coins:0}
@@ -230,7 +244,10 @@ function renderTopics(){const box=document.getElementById('topics');box.innerHTM
     b.innerHTML='<b>'+t.name+'</b><span>'+t.desc+'</span>';
     b.onclick=()=>{m.topic=t.id;saveMap();renderTopics()};box.appendChild(b)})}
 function renderSetup(){document.getElementById('setup-coins').textContent=coins();
-  document.getElementById('setup-plays').textContent=m.plays||0;renderTopics()}
+  document.getElementById('setup-plays').textContent=m.plays||0;renderTopics();renderModes()}
+function renderModes(){document.getElementById('mode-half').classList.toggle('on',m.mode==='half');
+  document.getElementById('mode-full').classList.toggle('on',m.mode!=='half')}
+function setMode(mode){m.mode=mode;saveMap();renderModes()}
 
 let running=false,rolling=false;
 function startRun(){m.pos=1;m.stars=0;m.items={hint:1,skip:1,double:0};saveMap();running=true;
@@ -239,17 +256,19 @@ function againRun(){show('result-mask',false);startRun()}
 function renderHUD(){document.getElementById('hud-coins').textContent=coins();
   document.getElementById('hud-stars').textContent=m.stars;
   document.getElementById('hud-pos').textContent=m.pos;
+  document.getElementById('hud-total').textContent=mapTotal();
   ['hint','skip','double'].forEach(k=>{document.getElementById('item-'+k).querySelector('b').textContent=m.items[k]||0})}
 const PET_SVG='<svg class="pet" viewBox="0 0 40 40"><path d="M7 15 L9 5 L17 11 Z" fill="#FFE6EE" stroke="#4C3D6B" stroke-width="1.4"/><path d="M33 15 L31 5 L23 11 Z" fill="#FFE6EE" stroke="#4C3D6B" stroke-width="1.4"/><circle cx="20" cy="23" r="13" fill="#FFF4F7" stroke="#4C3D6B" stroke-width="1.4"/><circle cx="15" cy="22" r="1.8" fill="#4C3D6B"/><circle cx="25" cy="22" r="1.8" fill="#4C3D6B"/><path d="M17 28 Q20 31 23 28" fill="none" stroke="#F06E96" stroke-width="1.6" stroke-linecap="round"/></svg>';
 function renderMap(){const g=document.getElementById('map-grid');g.innerHTML='';
-  for(const idx of DISPLAY){const t=CELLS[idx-1].t;const d=document.createElement('div');
+  const cm=curMap();g.style.gridTemplateColumns='repeat('+cm.cols+',minmax(0,1fr))';
+  for(const idx of cm.display){const t=cm.cells[idx-1].t;const d=document.createElement('div');
     d.className='cell '+t+(m.pos===idx?' here':'');
     d.innerHTML='<span class="num">'+idx+'</span><span class="glyph">'+GLYPH[t]+'</span>'+(m.pos===idx?PET_SVG:'');
     g.appendChild(d)}
   renderHUD()}
 
 function rollDice(){if(rolling||!running)return;
-  if(m.pos>=12){const q=document.getElementById('quiz-mask'),r=document.getElementById('result-mask'),s=document.getElementById('shop-mask');
+  if(m.pos>=mapTotal()){const q=document.getElementById('quiz-mask'),r=document.getElementById('result-mask'),s=document.getElementById('shop-mask');
     if(!q.classList.contains('hidden')||!r.classList.contains('hidden')||!s.classList.contains('hidden'))return;
     askBoss();return}
   rolling=true;
@@ -258,16 +277,16 @@ function rollDice(){if(rolling||!running)return;
     if(++ticks>=9){clearInterval(timer);const steps=1+Math.floor(Math.random()*3);
       document.getElementById('dice-val').textContent=steps;sfx.roll();moveSteps(steps)}} ,60)}
 function moveSteps(steps){let cur=m.pos;
-  const step=()=>{if(steps<=0||cur>=12){m.pos=Math.min(12,cur);saveMap();renderMap();arrive();rolling=false;
+  const step=()=>{if(steps<=0||cur>=mapTotal()){m.pos=Math.min(mapTotal(),cur);saveMap();renderMap();arrive();rolling=false;
       document.getElementById('roll-btn').disabled=false;return}
     cur++;steps--;m.pos=cur;saveMap();renderMap();sfx.step();setTimeout(step,210)};
   setTimeout(step,180)}
-function arrive(){const t=CELLS[m.pos-1].t;
+function arrive(){const t=curMap().cells[m.pos-1].t;
   if(t==='chest'){const n=6+Math.floor(Math.random()*5);addCoins(n);sfx.coin();toast('宝箱：+'+n+' 金币');renderHUD()}
   else if(t==='rest'){const keys=['hint','skip','double'];const k=keys[Math.floor(Math.random()*3)];
     m.items[k]=(m.items[k]||0)+1;saveMap();renderHUD();toast('休息一下：获得 1 张'+({hint:'提示卡',skip:'跳过卡',double:'双倍卡'}[k]))}
-  else if(t==='jump'){const to=Math.min(12,m.pos+2);m.pos=to;saveMap();renderMap();toast('传送：前进到第 '+to+' 格');
-    setTimeout(()=>{if(CELLS[m.pos-1].t!=='jump')arrive()},520)}
+  else if(t==='jump'){const to=Math.min(mapTotal(),m.pos+2);m.pos=to;saveMap();renderMap();toast('传送：前进到第 '+to+' 格');
+    setTimeout(()=>{if(curMap().cells[m.pos-1].t!=='jump')arrive()},520)}
   else if(t==='shop'){show('shop-mask',true)}
   else if(t==='quiz'){askQuiz(1,null)}
   else if(t==='boss'){askBoss()}
@@ -330,7 +349,7 @@ function quizNext(){if(qState&&qState.second&&qState.result===undefined){
     qState.result=false;qState.locked=false;qState.q.opts=shuffle([...qState.q.opts]);renderQuestion();return}
   const st=qState;show('quiz-mask',false);qState=null;
   if(st&&st.onDone)st.onDone(!!st.result);
-  else if(running&&m.pos<12)document.getElementById('map-tip').textContent='再掷一次，连对可以连着走'}
+  else if(running&&m.pos<mapTotal())document.getElementById('map-tip').textContent='再掷一次，连对可以连着走'}
 
 function askQuiz(n,onDone){showQuiz(makeQ(),'算一算',onDone)}
 function askBoss(){let done=0;
@@ -351,7 +370,8 @@ function buy(kind,price){if(coins()<price){toast('金币不够');return}
   addCoins(-price);m.items[kind]=(m.items[kind]||0)+1;saveMap();renderHUD();toast('购买成功')}
 function closeShop(){show('shop-mask',false);document.getElementById('map-tip').textContent='买好道具，继续掷骰子'}
 
-function finish(){const s=m.stars,rank=s>=10?3:s>=7?2:1,bonus=s*2;
+function finish(){const s=m.stars,isFull=m.mode!=='half';
+  const rank=isFull?(s>=18?3:s>=12?2:1):(s>=10?3:s>=7?2:1),bonus=s*2;
   addCoins(bonus);m.best[m.topic]=Math.max(m.best[m.topic]||0,rank);m.plays=(m.plays||0)+1;
   m.pos=0;m.stars=0;saveMap();
   document.getElementById('res-stars').textContent='★'.repeat(rank)+'☆'.repeat(3-rank);
