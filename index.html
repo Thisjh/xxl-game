@@ -1769,7 +1769,8 @@ function openHome(){
   document.getElementById('home-stars').textContent=totalStars();
   document.getElementById('home-calc').textContent='🧮 24点速算 · '+Math.min(save.calcIdx||0,CALC_TOTAL)+'/'+CALC_TOTAL;
   try{const mp=JSON.parse(localStorage.getItem('xxl_map_save_v2')||'{}');
-    document.getElementById('home-map').textContent='🗺️ 口算冒险 · 第'+Math.max(1,Math.min(mp.pos||1,12))+'/12格';}catch(e){}
+    const mt=mp.mode==='half'?12:24;
+    document.getElementById('home-map').textContent='🗺️ 口算冒险 · 第'+Math.max(1,Math.min(mp.pos||1,mt))+'/'+mt+'格';}catch(e){}
   document.getElementById('home-screen').classList.remove('hidden');
 }
 function renderShop(){
