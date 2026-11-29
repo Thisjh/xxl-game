@@ -106,7 +106,7 @@ h2{font-size:17px;font-weight:600;margin:0 0 10px}
         <div class="label">走多远</div>
         <div class="grid-topics" id="modes">
           <button class="topic" id="mode-half" onclick="setMode('half')"><b>12 格半图关</b><span class="meta">约 4 分钟 · 轻松</span></button>
-          <button class="topic" id="mode-full" onclick="setMode('full')"><b>24 格完整地图</b><span class="meta joke" id="mode-joke"></span></button>
+          <button class="topic" id="mode-full" onclick="setMode('full')"><b>24 格完整地图</b><span class="meta joke" id="mode-joke"></span><span class="joke-swap" onclick="swapJoke(event)" style="font-size:11px;opacity:.6;color:var(--accent);text-decoration:underline">换一句笑话</span></button>
         </div>
         <button class="big-btn" onclick="startRun()">开始冒险</button>
         <p class="tip">整张地图的口算题都按你选的内容出。答错不倒退，同一题会换个顺序再问一次。</p>
@@ -230,9 +230,41 @@ const JOKES=[
   '数字们排队，10 迟到了，大家说：你又「十」到（迟到）了！',
   '为什么计算器从不撒谎？因为它只会按你说的算，从不「四舍五入」地胡说。',
   '1 问 2：你为什么总是跟在我后面？2 说：因为排队嘛，我总不能插队吧。',
-  '小猫钓鱼，钓了 3 条又放走 1 条，它说：这是「减法」，我练口算呢！'
+  '小猫钓鱼，钓了 3 条又放走 1 条，它说：这是「减法」，我练口算呢！',
+  '老师问 2+2 等于几，小明说等于 4，老师夸他：你真是「四」通八达！',
+  '4 和 5 去游泳，4 沉下去了，为什么？因为它「不外（四）」游。',
+  '数字 1 去理发店，理发师问剪多少，它说：给我剪个「一」字头。',
+  '小熊分蜂蜜，5 罐分给 5 只熊，每只 1 罐，大家都说：这叫「平均分」！',
+  '为什么 7 生病了不吃药？因为它怕苦，它说自己是「七（漆）」黑的。',
+  '8 和 3 比赛跳高，8 赢了，因为它有两个圈可以当弹簧。',
+  '小明写作业时说：我和 0 是好朋友，因为不管乘几都变成 0，多省事！',
+  '老师问：什么数最贪吃？小明：0，因为它总想把别人「吃」成自己。',
+  '10 对 9 说：你差一点点就跟我一样高了。9 说：那我踮起脚尖！',
+  '小青蛙数荷叶，跳一片数一片，数到第 9 片时说：我还差 1 片就到 10 啦！',
+  '为什么 6 从不玩捉迷藏？因为它一转身就变成 9，大家认不出来。',
+  '1+1 找朋友，找到了 2，它们说：我们三个是「一家三口」啦。',
+  '数字 5 照镜子，说：我怎么倒过来还是 5？镜子说：因为你很对称嘛。',
+  '小明问妈妈：为什么乘法比加法快？妈妈说：因为它是「乘」着算的呀！',
+  '3 和 4 吵架，3 说：我比你小。4 说：小有什么用，我比你会「肆」意奔跑。',
+  '小松鼠收藏了 20 颗松果，吃了 5 颗，它说：我现在有 15 颗，这是「减法」。',
+  '为什么数学课上 0 最忙？因为所有除法题都怕它，躲着它走。',
+  '数字 2 想过河，桥说：你先答对我出的题。2 说：2+2=4，让我过吧！',
+  '小鸭和小鸡一共有 8 只脚，几只鸭几只鸡？它们说：这是我们的「秘密」！',
+  '9 请 1 吃饭，结账时 9 说：我们合起来是 10，各付一半正好！',
+  '老师问：1 到 10 谁最爱运动？小明：是 8，因为它的腰上套着两个呼啦圈。',
+  '0 参加跑步比赛，大家都超过它，它却说：没关系，我是从 0 开始的！',
+  '小明做口算，掰手指不够用，他把脚趾头也搬出来了，妈妈说：你这是「全身总动员」。',
+  '数字 4 去买蛋糕，说：我要 4 块。老板问为什么，它说：因为我今天是「四」岁生日。',
+  '7 问 8：我们差多少？8 说：差一点点，就像你差的那一小块肉。',
+  '为什么余数总是很孤单？因为它总是「剩下」一个人。',
+  '小猫算式：3 条鱼 + 2 条鱼 = 5 条鱼，可是它偷偷吃了一条，剩 4 条，这叫「实际应用」。',
+  '数字 10 说：我是由 1 和 0 组成的，1 说我负责带头，0 说我负责压阵。',
+  '小明考了 9 分，回家说：我离满分只差 1 分！妈妈看了看卷子：是差 91 分。',
+  '数字 5 和 2 手拉手，它们说：我们合起来是 7，正好一周有 7 天！'
 ];
 function pickJoke(){return JOKES[Math.floor(Math.random()*JOKES.length)]}
+function swapJoke(e){e.stopPropagation();const el=document.getElementById('mode-joke');
+  let next=pickJoke(),guard=0;while(next===el.textContent&&guard++<20)next=pickJoke();el.textContent=next}
 
 function readJSON(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}}
 function defMap(){return{topic:'add10',mode:'full',pos:0,stars:0,items:{hint:1,skip:1,double:0},wrong:{},best:{},plays:0}}
