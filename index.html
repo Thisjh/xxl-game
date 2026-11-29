@@ -242,36 +242,7 @@ html,body{
 .win-stars span.dim{opacity:.22;filter:grayscale(1)}
 @keyframes starPop{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
 .win-remark{font-weight:900;color:var(--accent);font-size:14px;opacity:1}
-/* ===== 萌羊消消（羊了个羊玩法） ===== */
-.btn.sheep{background:linear-gradient(135deg,#FFB168,#FF8A3C);box-shadow:0 5px 14px rgba(216,120,30,.32),0 2px 5px rgba(216,120,30,.2);position:relative}
-.btn.sheep:active{transform:translateY(3px);box-shadow:0 1px 4px rgba(216,120,30,.26)}
-.new-badge{position:absolute;top:-9px;right:-6px;background:var(--danger);color:#fff;font-size:10px;font-weight:900;padding:2px 8px;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,.2);animation:nbPulse 1.3s ease-in-out infinite}
-@keyframes nbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-#game.hidden,#yang-screen.hidden,#calc-screen.hidden{display:none}
-#yang-screen{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#yang-top{width:100%;max-width:460px;display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
-#yang-badge{background:linear-gradient(160deg,var(--ui1),var(--ui2));border-radius:var(--r-pill);padding:8px 18px;font-weight:900;font-size:var(--f-sub);color:var(--text);box-shadow:var(--sh-ui),inset 0 1px 0 rgba(255,255,255,.9);border:1px solid rgba(181,217,210,.7);white-space:nowrap}
-#yang-progress{margin-left:auto;background:linear-gradient(160deg,var(--ui1),var(--ui2));border-radius:var(--r-pill);padding:9px 14px;font-weight:900;font-size:var(--f-sub);color:var(--text);box-shadow:var(--sh-ui);border:1px solid rgba(181,217,210,.7)}
-#yang-board-wrap{flex:1;width:100%;max-width:460px;display:flex;align-items:center;justify-content:center;padding:6px}
-#yang-board{position:relative}
-.ytile{position:absolute;border-radius:12px;background:linear-gradient(160deg,#FFFFFF,#F0FAF8);border:1.5px solid #D8ECE6;box-shadow:0 3px 8px rgba(74,130,122,.22),inset 0 1.5px 2px rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:filter .15s}
-.ytile svg{width:86%;height:86%;display:block}
-.ytile .emoji{width:86%;height:86%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--yt,46px)*.55);line-height:1}
-.ytile.covered{filter:brightness(.72) saturate(.8)}
-.ytile.shake{animation:yshake .32s}
-@keyframes yshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.ytile.gone{animation:popOut .3s forwards}
-#yang-warn{min-height:18px;font-size:12px;font-weight:700;color:var(--danger);opacity:0;transition:opacity .2s}
-#yang-warn.show{opacity:1;animation:nbPulse 1s ease-in-out infinite}
-#yang-tools{display:flex;gap:12px;justify-content:center;padding:2px 0 8px}
-#yang-tools .tool{max-width:110px;min-width:96px}
-#yang-slot{display:flex;gap:6px;background:rgba(255,255,255,.65);border:1.5px solid var(--card-shadow);border-radius:16px;padding:7px;margin:0 10px 18px;box-shadow:var(--sh-ui-sm)}
-.yslot{width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.5);border:1.5px dashed rgba(150,190,180,.55);display:flex;align-items:center;justify-content:center}
-.yslot.filled{background:linear-gradient(160deg,#fff,#F0FAF8);border:1.5px solid #D8ECE6;box-shadow:0 2px 6px rgba(74,130,122,.18);animation:slotIn .22s cubic-bezier(.34,1.56,.64,1)}
-.yslot.filled svg{width:86%;height:86%;display:block}
-.yslot.filled .emoji{width:86%;height:86%;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1}
-.yslot.clearing{animation:popOut .32s forwards}
-@keyframes slotIn{from{transform:scale(.3)}to{transform:scale(1)}}
+#game.hidden,#calc-screen.hidden{display:none}
 /* ===== 24点速算 ===== */
 .btn.calc{background:linear-gradient(135deg,#5FD3C6,#2BC4B0);box-shadow:0 5px 14px rgba(31,163,149,.32),0 2px 5px rgba(31,163,149,.2);position:relative}
 .btn.calc:active{transform:translateY(3px);box-shadow:0 1px 4px rgba(31,163,149,.26)}
@@ -424,7 +395,6 @@ html,body{font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-se
   background:linear-gradient(180deg,#FFE7A8,#FFC94D);color:#6B4A00;border:2px solid #fff;
   box-shadow:0 2px 5px rgba(76,61,107,.25)}
 .tool.used{opacity:.5;filter:grayscale(.7)}
-#yang-tools .tool{width:58px;height:58px;min-width:0;max-width:none}
 /* ---- 弹窗 ---- */
 .overlay{background:rgba(42,33,64,.60);backdrop-filter:blur(8px) saturate(1.1);-webkit-backdrop-filter:blur(8px) saturate(1.1)}
 .modal{
@@ -481,9 +451,7 @@ html,body{font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-se
   -webkit-text-stroke:0;text-shadow:0 2px 3px rgba(76,61,107,.3);
 }
 .modal .btn.big:active{transform:translateY(4px);box-shadow:0 2px 0 #7E5FB4,0 4px 10px rgba(76,61,107,.2)}
-.modal .btn.big.sheep{background:linear-gradient(180deg,#FFD3A8,#F5A25D);box-shadow:0 6px 0 #D98436,0 10px 20px rgba(76,61,107,.2),inset 0 2px 0 rgba(255,255,255,.5)}
 .modal .btn.big.calc{background:linear-gradient(180deg,#A8EEF5,#3FCBDD);box-shadow:0 6px 0 #1FA9BC,0 10px 20px rgba(31,169,188,.25),inset 0 2px 0 rgba(255,255,255,.5)}
-.modal .btn.big.math{background:linear-gradient(180deg,#BBD9FF,#7FA8F5);box-shadow:0 6px 0 #5B7FD0,0 10px 20px rgba(76,61,107,.2),inset 0 2px 0 rgba(255,255,255,.5)}
 .modal .btn.sm{background:linear-gradient(180deg,#FFFFFF,#EFE6FA);color:var(--ink);
   box-shadow:0 5px 0 #C9B6E4,0 8px 14px rgba(76,61,107,.15);
   border:2px solid rgba(255,255,255,.9);border-radius:999px;padding:10px 16px;font-size:14px}
@@ -510,13 +478,10 @@ html,body{font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-se
 .skin-chip.active{border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyan)}
 .pack-preview{justify-content:center}
 /* ---- 子游戏统一糖果化 ---- */
-#yang-top,#calc-top{padding:14px 14px 8px}
-#yang-badge,#calc-badge,#yang-progress,#calc-score{
+#calc-top{padding:14px 14px 8px}
+#calc-badge,#calc-score{
   background:linear-gradient(180deg,#FFFFFF,#F3E4EE);border:2px solid rgba(255,255,255,.92);
   color:var(--ink);box-shadow:0 5px 0 rgba(201,86,123,.2),0 8px 16px rgba(76,61,107,.14);border-radius:999px}
-.ytile{background:linear-gradient(180deg,#FFFAF6,#FFE6EE);border:1.5px solid rgba(255,255,255,.9);
-  border-radius:14px;box-shadow:0 6px 12px rgba(76,61,107,.18),inset 0 2px 0 #fff}
-.yslot{background:rgba(255,255,255,.6);border:2px dashed rgba(155,122,196,.5);border-radius:14px}
 .ccard{background:linear-gradient(180deg,#FFFAF6,#FFE6EE);border:2px solid rgba(255,255,255,.9);
   border-radius:20px;box-shadow:0 6px 12px rgba(76,61,107,.16),inset 0 2px 0 #fff;color:var(--ink)}
 .ccard.sel{box-shadow:0 0 0 3px var(--cyan),0 0 16px 2px rgba(63,203,221,.8)}
@@ -664,9 +629,7 @@ html,body{font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-se
       <div class="stat"><div class="stat-num" id="home-stars">0</div><div class="stat-lbl">⭐ 星星</div></div>
     </div>
     <button class="btn big" id="home-start" data-page-node-id="p9OL7NtUGkaPgObSlywmxO">🐱 经典连连看</button>
-    <button class="btn big sheep" id="home-yang">🐑 萌羊消消<span class="new-badge">NEW</span></button>
     <button class="btn big calc" id="home-calc">🧮 24点速算</button>
-    <button class="btn big math" id="home-math">🔢 数学消消乐</button>
     <div class="home-row" data-page-node-id="qs0KnmjfLTJOxGENFOchlI">
       <button class="btn secondary sm" id="home-shop" data-page-node-id="4ENI0DsGbdNN3d9bliEKoW">🛒 商店</button>
       <button class="btn secondary sm" id="home-skin" data-page-node-id="3yVWEHwYHDfW5TozAikZit">🎨 皮肤</button>
@@ -691,31 +654,6 @@ html,body{font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-se
     <p data-page-node-id="XlRhp02fVKP20HO3GscbV3">用金币解锁渐变主题，点击切换</p>
     <div class="shop-list" id="skin-list" data-page-node-id="0oTCXp7KsUAg6Y5QDk8SZz"></div>
     <button class="btn" id="skin-close" data-page-node-id="3EV7FyV62EyYNGYtXG9dAV">关闭</button>
-  </div>
-</div>
-
-<!-- 萌羊消消 -->
-<div class="hidden" id="yang-screen">
-  <div id="yang-top">
-    <button class="home-circle" id="yang-home">🏠</button>
-    <div id="yang-badge">🐑 萌羊消消</div>
-    <div id="yang-progress">剩 36</div>
-  </div>
-  <div id="yang-board-wrap"><div id="yang-board"></div></div>
-  <div id="yang-warn"></div>
-  <div id="yang-tools">
-    <div class="tool" id="yang-shuffle"><div class="tool-icon">🔄</div><div class="tool-name">洗牌</div><div class="tool-count" id="yang-shuffle-n">1</div></div>
-    <div class="tool" id="yang-undo"><div class="tool-icon">↩️</div><div class="tool-name">退回</div><div class="tool-count" id="yang-undo-n">1</div></div>
-  </div>
-  <div id="yang-slot"></div>
-</div>
-
-<div class="overlay hidden" id="yang-result">
-  <div class="modal">
-    <h2 id="yr-title">🎉 通关啦！</h2>
-    <p id="yr-text"></p>
-    <button class="btn" id="yr-again">再来一局</button>
-    <button class="btn secondary" id="yr-home">回主页</button>
   </div>
 </div>
 
@@ -1128,7 +1066,7 @@ const BGM_TRACKS=[
 
 // ====== 存档 ======
 const SAVE_KEY='xxl_save_v3';
-function defaultSave(){return{coins:0,level:1,best:1,items:{hint:3,refresh:3,bomb:1},skin:'green',skins:['green'],levelTypes:null,sfxOn:true,musicOn:false,ownedSounds:['pop'],activeSound:'pop',bgmTrack:0,ownedBGM:[0,1],stars:{},yangWins:0,yangLevel:1,yangTodayDate:'',yangTodayLv:1,yangCleared:false,calcBest:0,calcPlays:0,calcIdx:0};}
+function defaultSave(){return{coins:0,level:1,best:1,items:{hint:3,refresh:3,bomb:1},skin:'green',skins:['green'],levelTypes:null,sfxOn:true,musicOn:false,ownedSounds:['pop'],activeSound:'pop',bgmTrack:0,ownedBGM:[0,1],stars:{},calcBest:0,calcPlays:0,calcIdx:0};}
 let save=loadSave();
 function loadSave(){
   try{
@@ -1153,13 +1091,8 @@ function loadSave(){
       if(!m.ownedBGM.includes(0))m.ownedBGM.push(0);
       if(!m.ownedBGM.includes(1))m.ownedBGM.push(1);
       if(typeof m.bgmTrack!=='number'||m.bgmTrack<0||m.bgmTrack>=BGM_TRACKS.length||!m.ownedBGM.includes(m.bgmTrack))m.bgmTrack=0;
-      // 过关星级（存 level->最高星级）与萌羊消消通关次数
+      // 过关星级（存 level->最高星级）
       if(!m.stars||typeof m.stars!=='object'||Array.isArray(m.stars))m.stars={};
-      if(typeof m.yangWins!=='number')m.yangWins=0;
-      if(typeof m.yangLevel!=='number'||m.yangLevel<1)m.yangLevel=1;
-      if(typeof m.yangTodayDate!=='string')m.yangTodayDate='';
-      if(typeof m.yangTodayLv!=='number'||m.yangTodayLv<1)m.yangTodayLv=1;
-      if(typeof m.yangCleared!=='boolean')m.yangCleared=false;
       if(typeof m.calcBest!=='number')m.calcBest=0;
       if(typeof m.calcPlays!=='number')m.calcPlays=0;
       if(typeof m.calcIdx!=='number'||m.calcIdx<0)m.calcIdx=0;
@@ -1829,17 +1762,9 @@ function renderScene(sc){
   }
 }
 function openHome(){
-  exitYang();
   document.getElementById('home-coins').textContent=save.coins;
   document.getElementById('home-level').textContent=save.best;
   document.getElementById('home-stars').textContent=totalStars();
-  const td=todayStr();
-  if(save.yangTodayDate===td&&save.yangCleared){
-    document.getElementById('home-yang').innerHTML='🐑 萌羊消消 · 今日已通关 🔒';
-  }else{
-    const ylv=(save.yangTodayDate===td?save.yangTodayLv:1);
-    document.getElementById('home-yang').innerHTML='🐑 萌羊消消 · 第'+ylv+'关';
-  }
   document.getElementById('home-calc').textContent='🧮 24点速算 · '+Math.min(save.calcIdx||0,CALC_TOTAL)+'/'+CALC_TOTAL;
   document.getElementById('home-screen').classList.remove('hidden');
 }
@@ -1957,236 +1882,8 @@ function startGame(lv){
   if(save.musicOn)Sound.startBGM();
 }
 
-// ====== 萌羊消消（羊了个羊玩法）：三层堆叠 + 7格槽位三消 ======
-let yangActive=false,yangTiles=[],yangSlot=[],yangShuffles=1,yangUndos=1,yt=46,ytStep=46,yangLock=false;
-const YANG_MAX_LV=10; // 封顶 10 关（第 10 关=72块/24种）；每日刷新：通过第 10 关当天锁死，次日从第 1 关重玩
-let yangLv=1;
-let yangLastWin=false, yangLockShown=false;
-function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function yangLayerCaps(T){ // 底层最厚、越往上越薄，恰好 T 块
-  const nL=T<=24?3:4;
-  const w=nL===3?[0.45,0.33,0.22]:[0.38,0.28,0.19,0.15];
-  const caps=w.map(x=>Math.round(T*x));
-  caps[0]+=T-caps.reduce((a,b)=>a+b,0);
-  return caps;
-}
+// ====== 通用工具 ======
 function totalStars(){const s=save.stars||{};return Object.keys(s).reduce((a,k)=>a+(s[k]||0),0);}
-function startYang(lv){
-  const today=todayStr();
-  if(save.yangTodayDate!==today){ // 新的一天，重置当日进度
-    save.yangTodayDate=today;save.yangTodayLv=1;save.yangCleared=false;saveGame();
-  }
-  if(save.yangCleared){ // 今日已通关第 10 关，锁死
-    showYangLocked();return;
-  }
-  yangActive=true;
-  yangLv=Math.min(YANG_MAX_LV,lv||save.yangTodayLv||1);
-  document.getElementById('home-screen').classList.add('hidden');
-  document.getElementById('yang-result').classList.add('hidden');
-  yt=Math.min(48,Math.max(34,Math.floor((Math.min(window.innerWidth,460)-48)/4.8)));
-  ytStep=yt;
-  buildYang(yangLv);
-  renderYangBoard();
-  renderSlot();
-  updateYangUI();
-  warnYang('');
-  document.getElementById('yang-screen').classList.remove('hidden');
-  document.getElementById('game').classList.add('hidden');
-  if(save.musicOn)Sound.startBGM();
-}
-function exitYang(){
-  yangActive=false;
-  document.getElementById('yang-screen').classList.add('hidden');
-}
-function buildYang(lv){ // 第1关18块6种，每关+6块，最多48块16种，总数恒为3的倍数
-  const T=18+(lv-1)*6;
-  const nTypes=T/3;
-  const pool=shuffle(allIconPool()).slice(0,nTypes);
-  const types=[];
-  pool.forEach(t=>{types.push(t,t,t);}); // 先成组再洗牌，保证每种恰好 3 个
-  shuffle(types);
-  yangTiles=[];let id=0;
-  yangLayerCaps(T).forEach((cap,li)=>{
-    for(let i=0;i<cap;i++){
-      yangTiles.push({id:id++,layer:li,row:Math.floor(i/4),col:i%4,type:types.pop(),state:'board',el:null});
-    }
-  });
-  yangSlot=[];yangShuffles=1;yangUndos=1;yangLock=false;
-}
-function yangPos(t){const off=Math.round(yt*0.35)*t.layer;return{x:off+t.col*ytStep,y:off+t.row*ytStep};}
-function yangCovered(t){
-  if(t.state!=='board')return false;
-  const p=yangPos(t);
-  return yangTiles.some(o=>{
-    if(o===t||o.state!=='board'||o.layer<=t.layer)return false;
-    const q=yangPos(o);
-    const ox=Math.min(p.x+yt,q.x+yt)-Math.max(p.x,q.x);
-    const oy=Math.min(p.y+yt,q.y+yt)-Math.max(p.y,q.y);
-    return ox>0&&oy>0&&ox*oy>0.3*yt*yt;
-  });
-}
-function yangRefreshCover(){
-  yangTiles.forEach(t=>{
-    if(t.state==='board'&&t.el)t.el.classList.toggle('covered',yangCovered(t));
-  });
-}
-function renderYangBoard(){
-  const b=document.getElementById('yang-board');
-  b.innerHTML='';
-  const bt=yangTiles.filter(t=>t.state==='board');
-  const nL=Math.max(1,...bt.map(t=>t.layer+1));
-  const offM=Math.round(yt*0.35)*Math.max(2,nL-1);
-  const maxR=Math.max(4,...bt.map(t=>t.row+1));
-  b.style.width=(4*ytStep+offM)+'px';
-  b.style.height=(maxR*ytStep+offM)+'px';
-  b.style.setProperty('--yt',yt+'px');
-  yangTiles.filter(t=>t.state==='board').sort((a,b)=>a.layer-b.layer).forEach(t=>{
-    const d=document.createElement('div');
-    d.className='ytile';
-    d.style.width=yt+'px';d.style.height=yt+'px';d.style.zIndex=t.layer*10+t.row;
-    const p=yangPos(t);d.style.left=p.x+'px';d.style.top=p.y+'px';
-    d.innerHTML=FULL_ICONS[t.type].svg;
-    d.addEventListener('click',()=>yangTap(t));
-    t.el=d;
-    b.appendChild(d);
-  });
-  yangRefreshCover();
-}
-function yangTap(t){
-  if(yangLock||!yangActive||t.state!=='board')return;
-  if(yangCovered(t)){
-    if(t.el){t.el.classList.remove('shake');void t.el.offsetWidth;t.el.classList.add('shake');}
-    Sound.select();return;
-  }
-  yangLock=true;
-  Sound.select();
-  t.state='slot';
-  if(t.el){const el=t.el;t.el=null;el.classList.add('gone');setTimeout(()=>el.remove(),300);}
-  yangSlot.push(t);
-  renderSlot();
-  yangRefreshCover();
-  setTimeout(()=>yangResolve(t.type),300);
-}
-function yangResolve(type){
-  const same=yangSlot.filter(x=>x.type===type&&x.state==='slot');
-  if(same.length>=3){
-    Sound.playMatch();
-    same.slice(0,3).forEach((x,i)=>{
-      x.state='clear';
-      const el=x.el;
-      if(el)setTimeout(()=>el.classList.add('clearing'),60*i);
-    });
-    setTimeout(()=>{
-      yangSlot=yangSlot.filter(x=>x.state!=='clear');
-      same.slice(0,3).forEach(x=>{x.state='gone';x.el=null;});
-      renderSlot();
-      yangAfter();
-      yangLock=false;
-    },420);
-    return;
-  }
-  yangAfter();
-  yangLock=false;
-}
-function yangAfter(){
-  const left=yangTiles.filter(x=>x.state==='board').length;
-  yangRefreshCover();
-  if(left===0&&yangSlot.length===0){yangWin();return;}
-  if(yangSlot.length>=7){yangLose('槽位满啦！下次卡住记得早点点「退回」↩️');return;}
-  if(left===0){yangLose('棋盘清空了，但槽位里还有图案没凑成三连');return;}
-  warnYang(yangSlot.length===6?'槽位快满了，卡住就点「退回」↩️':'');
-  updateYangUI();
-}
-function renderSlot(){
-  const sl=document.getElementById('yang-slot');sl.innerHTML='';
-  for(let i=0;i<7;i++){
-    const d=document.createElement('div');d.className='yslot';
-    const t=yangSlot[i];
-    if(t){d.classList.add('filled');d.innerHTML=FULL_ICONS[t.type].svg;t.el=d;}
-    sl.appendChild(d);
-  }
-}
-function updateYangUI(){
-  const left=yangTiles.filter(x=>x.state==='board').length;
-  document.getElementById('yang-progress').textContent='第 '+yangLv+' 关 · 剩 '+left;
-  const sn=document.getElementById('yang-shuffle-n'),un=document.getElementById('yang-undo-n');
-  sn.textContent=yangShuffles;un.textContent=yangUndos;
-  document.getElementById('yang-shuffle').classList.toggle('used',yangShuffles<=0);
-  document.getElementById('yang-undo').classList.toggle('used',yangUndos<=0);
-}
-function warnYang(msg){
-  const w=document.getElementById('yang-warn');
-  w.textContent=msg;
-  w.classList.toggle('show',!!msg);
-}
-function yangShuffleFn(){
-  if(yangShuffles<=0||yangLock)return;
-  const bt=yangTiles.filter(x=>x.state==='board');
-  if(bt.length<2)return;
-  yangShuffles--;
-  const ts=bt.map(x=>x.type);
-  shuffle(ts);
-  bt.forEach((x,i)=>{x.type=ts[i];});
-  Sound.shuffle();
-  renderYangBoard();updateYangUI();
-}
-function yangUndoFn(){
-  if(yangUndos<=0||yangLock||yangSlot.length===0)return;
-  const t=yangSlot.pop();
-  if(t){t.state='board';t.el=null;t.elSlot=false;}
-  yangUndos--;
-  Sound.select();
-  renderSlot();
-  renderYangBoard();
-  updateYangUI();
-  warnYang('');
-}
-function yangWin(){
-  const reward=40+yangLv*20;
-  save.coins+=reward;save.yangWins++;yangLastWin=true;
-  if(yangLv<YANG_MAX_LV){
-    save.yangTodayLv=yangLv+1; // 记录当日进度，便于中途退出后续玩
-    document.getElementById('yr-title').textContent='🎉 通关啦！';
-    document.getElementById('yr-text').textContent='第 '+yangLv+' 关羊圈清空！获得金币 +'+reward+'，进入第 '+(yangLv+1)+' 关（累计通关 '+save.yangWins+' 次）';
-    document.getElementById('yr-again').textContent='下一关 ▶';
-  }else{ // 第 10 关通关 → 今日锁死
-    save.yangCleared=true;
-    document.getElementById('yr-title').textContent='🏆 全部通关！';
-    document.getElementById('yr-text').textContent='第 10 关羊圈清空！获得金币 +'+reward+'（今日 10 关全清，明天再来从第 1 关挑战 🌙）（累计通关 '+save.yangWins+' 次）';
-    document.getElementById('yr-again').textContent='明天再来 🌙';
-  }
-  saveGame();
-  Sound.win();
-  document.getElementById('yang-result').classList.remove('hidden');
-}
-function showYangLocked(){
-  yangLockShown=true;
-  document.getElementById('yr-title').textContent='🌙 今日已通关';
-  document.getElementById('yr-text').textContent='你已清空全部 10 关萌羊消消！明天再来从第 1 关重新挑战 🐑';
-  document.getElementById('yr-again').textContent='回主页';
-  document.getElementById('yang-result').classList.remove('hidden');
-}
-function yangLose(msg){
-  save.coins+=10;saveGame();yangLastWin=false;
-  document.getElementById('yr-title').textContent='😮 差一点点';
-  document.getElementById('yr-text').textContent='第 '+yangLv+' 关：'+msg+' 安慰奖 +10 金币，再来一次！';
-  document.getElementById('yr-again').textContent='重试本关';
-  document.getElementById('yang-result').classList.remove('hidden');
-}
-window.addEventListener('resize',()=>{setTileSize();if(grid.length)renderBoard();if(yangActive){yt=Math.min(48,Math.max(34,Math.floor((Math.min(window.innerWidth,460)-48)/4.8)));ytStep=yt;renderYangBoard();renderSlot();}});
-// 萌羊消消事件绑定
-document.getElementById('home-yang').onclick=()=>{Sound.init();startYang();};
-document.getElementById('yang-home').onclick=()=>{exitYang();openHome();};
-document.getElementById('yr-again').onclick=()=>{
-  document.getElementById('yang-result').classList.add('hidden');
-  if(yangLockShown){yangLockShown=false;exitYang();openHome();return;}
-  if(save.yangCleared){exitYang();openHome();return;}
-  if(yangLastWin)startYang(Math.min(YANG_MAX_LV,yangLv+1));
-  else startYang(yangLv);
-};
-document.getElementById('yr-home').onclick=()=>{document.getElementById('yang-result').classList.add('hidden');exitYang();openHome();};
-document.getElementById('yang-shuffle').onclick=yangShuffleFn;
-document.getElementById('yang-undo').onclick=yangUndoFn;
 // 24点速算 事件绑定与逻辑
 const CALC_TIERS=[
  {name:'入门',max:5,intOnly:true},
@@ -2245,7 +1942,6 @@ function startCalcStage(tier,stage){
   calcPlaying=true;calcStart=Date.now();
   document.getElementById('home-screen').classList.add('hidden');
   document.getElementById('game').classList.add('hidden');
-  document.getElementById('yang-screen').classList.add('hidden');
   document.getElementById('calc-levels').classList.add('hidden');
   document.getElementById('calc-result').classList.add('hidden');
   document.getElementById('calc-screen').classList.remove('hidden');
@@ -2381,7 +2077,6 @@ function calcNextStage(){
   startCalcStage(Math.floor(idx/CALC_PER),idx%CALC_PER);
 }
 document.getElementById('home-calc').onclick=()=>{Sound.init();calcScore=0;openCalcLevels();};
-document.getElementById('home-math').onclick=()=>{Sound.init();window.location.href='./math.html';};
 document.getElementById('calc-home').onclick=()=>{exitCalc();openHome();};
 document.getElementById('calc-levels-btn').onclick=()=>{openCalcLevels();};
 document.getElementById('calc-levels-close').onclick=()=>{
