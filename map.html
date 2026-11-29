@@ -38,6 +38,7 @@ h2{font-size:17px;font-weight:600;margin:0 0 10px}
 .topic.on{border-color:var(--cyan);background:#fff;box-shadow:0 0 0 3px rgba(63,203,221,.18)}
 .topic b{display:block;font-size:15px;font-weight:600}
 .topic span{display:block;font-size:12px;opacity:.65;margin-top:3px}
+.topic span.joke{opacity:.8;line-height:1.5;min-height:54px;font-size:11.5px}
 .big-btn{width:100%;height:56px;border-radius:16px;background:linear-gradient(180deg,#FFD9A8,#F5A25D);color:#fff;
   font-size:19px;font-weight:700;box-shadow:0 5px 0 #D98436,0 10px 20px rgba(76,61,107,.18);margin-top:16px}
 .big-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #D98436}
@@ -104,8 +105,8 @@ h2{font-size:17px;font-weight:600;margin:0 0 10px}
         <div class="grid-topics" id="topics"></div>
         <div class="label">走多远</div>
         <div class="grid-topics" id="modes">
-          <button class="topic" id="mode-half" onclick="setMode('half')"><b>12 格半图关</b><span>约 4 分钟 · 轻松</span></button>
-          <button class="topic" id="mode-full" onclick="setMode('full')"><b>24 格完整地图</b><span>约 8-10 分钟 · 题量翻倍</span></button>
+          <button class="topic" id="mode-half" onclick="setMode('half')"><b>12 格半图关</b><span class="meta">约 4 分钟 · 轻松</span></button>
+          <button class="topic" id="mode-full" onclick="setMode('full')"><b>24 格完整地图</b><span class="meta joke" id="mode-joke"></span></button>
         </div>
         <button class="big-btn" onclick="startRun()">开始冒险</button>
         <p class="tip">整张地图的口算题都按你选的内容出。答错不倒退，同一题会换个顺序再问一次。</p>
@@ -209,6 +210,29 @@ const MAPS={
     display:[1,2,3,4,5,6,12,11,10,9,8,7,13,14,15,16,17,18,24,23,22,21,20,19]}
 };
 const GLYPH={start:'起',quiz:'题',chest:'宝',shop:'店',rest:'息',jump:'跃',boss:'终'};
+const JOKES=[
+  '0 对 8 说：你今天系腰带啦？',
+  '为什么 1 总是一个人？因为它不会 2（二）个人。',
+  '小明问：4 为什么不怕 5？爸爸：因为 4 5 6（无论）都不怕。',
+  '数字 7 过马路，突然说：我要变成 8！因为它想多长点肉。',
+  '老师说 1+1=2，小明举手：那 1+1 什么时候等于 11？把两个 1 排一起！',
+  '6 和 9 吵架，6 说：你倒过来就是我！9 说：那你倒是倒过来啊。',
+  '为什么数学书总是很伤心？因为它有太多「问题」了。',
+  '小鸭子做算术：2 只加 3 只等于几？它说：等于 5 只，嘎嘎嘎！',
+  '0 觉得自己很没用，1 安慰它：你站我后面，我就从 1 变成 10 啦。',
+  '为什么 3 从来不打架？因为它总是「三思而后行」。',
+  '老师问：什么数最懒？小明：1，因为它一（1）动不动。',
+  '8 看到 0 说：你腰怎么这么细？0 说：我这是饿的，一直没吃东西。',
+  '小兔子掰手指算 5+5，掰完发现手指不够，急得直跺脚。',
+  '为什么 2 和 3 是好朋友？因为它们合起来正好是 5（舞），天天一起跳舞。',
+  '9 对 6 说：你头朝下和我一样。6 说：那你头朝下试试看！',
+  '小明考 100 分回家，妈妈问考了几分，他说：满分的一半再加 50。',
+  '数字们排队，10 迟到了，大家说：你又「十」到（迟到）了！',
+  '为什么计算器从不撒谎？因为它只会按你说的算，从不「四舍五入」地胡说。',
+  '1 问 2：你为什么总是跟在我后面？2 说：因为排队嘛，我总不能插队吧。',
+  '小猫钓鱼，钓了 3 条又放走 1 条，它说：这是「减法」，我练口算呢！'
+];
+function pickJoke(){return JOKES[Math.floor(Math.random()*JOKES.length)]}
 
 function readJSON(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}}
 function defMap(){return{topic:'add10',mode:'full',pos:0,stars:0,items:{hint:1,skip:1,double:0},wrong:{},best:{},plays:0}}
@@ -244,7 +268,8 @@ function renderTopics(){const box=document.getElementById('topics');box.innerHTM
     b.innerHTML='<b>'+t.name+'</b><span>'+t.desc+'</span>';
     b.onclick=()=>{m.topic=t.id;saveMap();renderTopics()};box.appendChild(b)})}
 function renderSetup(){document.getElementById('setup-coins').textContent=coins();
-  document.getElementById('setup-plays').textContent=m.plays||0;renderTopics();renderModes()}
+  document.getElementById('setup-plays').textContent=m.plays||0;renderTopics();renderModes();
+  document.getElementById('mode-joke').textContent=pickJoke()}
 function renderModes(){document.getElementById('mode-half').classList.toggle('on',m.mode==='half');
   document.getElementById('mode-full').classList.toggle('on',m.mode!=='half')}
 function setMode(mode){m.mode=mode;saveMap();renderModes()}
@@ -380,7 +405,8 @@ function finish(){const s=m.stars,isFull=m.mode!=='half';
   document.getElementById('res-right').textContent=Math.max(0,Math.ceil(s));
   show('result-mask',true);sfx.ok()}
 
-function init(){applySkin();renderSetup();renderHUD()}
+function init(){applySkin();renderSetup();renderHUD();
+  window.addEventListener('pageshow',e=>{if(e.persisted)renderSetup()})}
 init();
 </script>
 </body>
