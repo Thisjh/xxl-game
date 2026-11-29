@@ -452,6 +452,7 @@ html,body{font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-se
 }
 .modal .btn.big:active{transform:translateY(4px);box-shadow:0 2px 0 #7E5FB4,0 4px 10px rgba(76,61,107,.2)}
 .modal .btn.big.calc{background:linear-gradient(180deg,#A8EEF5,#3FCBDD);box-shadow:0 6px 0 #1FA9BC,0 10px 20px rgba(31,169,188,.25),inset 0 2px 0 rgba(255,255,255,.5)}
+.modal .btn.big.map{background:linear-gradient(180deg,#FFE1A8,#FFC94D);box-shadow:0 6px 0 #E0A82B,0 10px 20px rgba(224,168,43,.25),inset 0 2px 0 rgba(255,255,255,.5);color:#5A4310}
 .modal .btn.sm{background:linear-gradient(180deg,#FFFFFF,#EFE6FA);color:var(--ink);
   box-shadow:0 5px 0 #C9B6E4,0 8px 14px rgba(76,61,107,.15);
   border:2px solid rgba(255,255,255,.9);border-radius:999px;padding:10px 16px;font-size:14px}
@@ -630,6 +631,7 @@ html,body{font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-se
     </div>
     <button class="btn big" id="home-start" data-page-node-id="p9OL7NtUGkaPgObSlywmxO">🐱 经典连连看</button>
     <button class="btn big calc" id="home-calc">🧮 24点速算</button>
+    <button class="btn big map" id="home-map">🗺️ 口算冒险</button>
     <div class="home-row" data-page-node-id="qs0KnmjfLTJOxGENFOchlI">
       <button class="btn secondary sm" id="home-shop" data-page-node-id="4ENI0DsGbdNN3d9bliEKoW">🛒 商店</button>
       <button class="btn secondary sm" id="home-skin" data-page-node-id="3yVWEHwYHDfW5TozAikZit">🎨 皮肤</button>
@@ -1766,6 +1768,8 @@ function openHome(){
   document.getElementById('home-level').textContent=save.best;
   document.getElementById('home-stars').textContent=totalStars();
   document.getElementById('home-calc').textContent='🧮 24点速算 · '+Math.min(save.calcIdx||0,CALC_TOTAL)+'/'+CALC_TOTAL;
+  try{const mp=JSON.parse(localStorage.getItem('xxl_map_save_v2')||'{}');
+    document.getElementById('home-map').textContent='🗺️ 口算冒险 · 第'+Math.max(1,Math.min(mp.pos||1,12))+'/12格';}catch(e){}
   document.getElementById('home-screen').classList.remove('hidden');
 }
 function renderShop(){
@@ -2077,6 +2081,7 @@ function calcNextStage(){
   startCalcStage(Math.floor(idx/CALC_PER),idx%CALC_PER);
 }
 document.getElementById('home-calc').onclick=()=>{Sound.init();calcScore=0;openCalcLevels();};
+document.getElementById('home-map').onclick=()=>{Sound.init();saveGame();window.location.href='./map.html';};
 document.getElementById('calc-home').onclick=()=>{exitCalc();openHome();};
 document.getElementById('calc-levels-btn').onclick=()=>{openCalcLevels();};
 document.getElementById('calc-levels-close').onclick=()=>{
