@@ -127,12 +127,7 @@ h2{font-size:17px;font-weight:600;margin:0 0 10px}
           <div class="dice" id="dice-val">1</div>
           <button class="roll-btn" id="roll-btn" onclick="rollDice()">掷骰子</button>
         </div>
-        <div class="items-row">
-          <button class="item" id="item-hint" onclick="useItem('hint')"><b>0</b>提示卡</button>
-          <button class="item" id="item-skip" onclick="useItem('skip')"><b>0</b>跳过卡</button>
-          <button class="item" id="item-double" onclick="useItem('double')"><b>0</b>双倍卡</button>
-        </div>
-        <p class="tip" id="map-tip">答对题目可以再掷一次，连对就能连着走。</p>
+        <p class="tip" id="map-tip">答对可以再掷一次，连对就能连着走。</p>
       </div>
     </div>
   </div>
@@ -143,12 +138,11 @@ h2{font-size:17px;font-weight:600;margin:0 0 10px}
       <div class="q-text" id="q-text">7 + 5 = ?</div>
       <div class="opts" id="q-opts"></div>
       <div class="q-tools">
-        <button onclick="useItem('hint')">提示</button>
-        <button onclick="useItem('skip')">跳过</button>
-        <button onclick="useItem('double')">双倍</button>
+        <button onclick="useItem('hint')" id="tool-hint">提示 ×0</button>
+        <button onclick="useItem('skip')" id="tool-skip">跳过 ×0</button>
+        <button onclick="useItem('double')" id="tool-double">双倍 ×0</button>
       </div>
       <div class="msg" id="q-msg"></div>
-      <button class="close hidden" id="q-next" onclick="quizNext()">继续</button>
     </div>
   </div>
 
@@ -318,7 +312,8 @@ function renderHUD(){document.getElementById('hud-coins').textContent=coins();
   document.getElementById('hud-stars').textContent=m.stars;
   document.getElementById('hud-pos').textContent=m.pos;
   document.getElementById('hud-total').textContent=mapTotal();
-  ['hint','skip','double'].forEach(k=>{document.getElementById('item-'+k).querySelector('b').textContent=m.items[k]||0})}
+  ['hint','skip','double'].forEach(k=>{const t=document.getElementById('tool-'+k);
+    if(t)t.textContent=({hint:'提示',skip:'跳过',double:'双倍'}[k])+' ×'+(m.items[k]||0)})}
 const PET_SVG='<svg class="pet" viewBox="0 0 40 40"><path d="M7 15 L9 5 L17 11 Z" fill="#FFE6EE" stroke="#4C3D6B" stroke-width="1.4"/><path d="M33 15 L31 5 L23 11 Z" fill="#FFE6EE" stroke="#4C3D6B" stroke-width="1.4"/><circle cx="20" cy="23" r="13" fill="#FFF4F7" stroke="#4C3D6B" stroke-width="1.4"/><circle cx="15" cy="22" r="1.8" fill="#4C3D6B"/><circle cx="25" cy="22" r="1.8" fill="#4C3D6B"/><path d="M17 28 Q20 31 23 28" fill="none" stroke="#F06E96" stroke-width="1.6" stroke-linecap="round"/></svg>';
 function renderMap(){const g=document.getElementById('map-grid');g.innerHTML='';
   const cm=curMap();g.style.gridTemplateColumns='repeat('+cm.cols+',minmax(0,1fr))';
@@ -335,13 +330,13 @@ function rollDice(){if(rolling||!running)return;
   rolling=true;
   const btn=document.getElementById('roll-btn');btn.disabled=true;let ticks=0;
   const timer=setInterval(()=>{document.getElementById('dice-val').textContent=1+Math.floor(Math.random()*3);
-    if(++ticks>=9){clearInterval(timer);const steps=1+Math.floor(Math.random()*3);
-      document.getElementById('dice-val').textContent=steps;sfx.roll();moveSteps(steps)}} ,60)}
+    if(++ticks>=5){clearInterval(timer);const steps=1+Math.floor(Math.random()*3);
+      document.getElementById('dice-val').textContent=steps;sfx.roll();moveSteps(steps)}} ,45)}
 function moveSteps(steps){let cur=m.pos;
   const step=()=>{if(steps<=0||cur>=mapTotal()){m.pos=Math.min(mapTotal(),cur);saveMap();renderMap();arrive();rolling=false;
       document.getElementById('roll-btn').disabled=false;return}
-    cur++;steps--;m.pos=cur;saveMap();renderMap();sfx.step();setTimeout(step,210)};
-  setTimeout(step,180)}
+    cur++;steps--;m.pos=cur;saveMap();renderMap();sfx.step();setTimeout(step,150)};
+  setTimeout(step,120)}
 function arrive(){const t=curMap().cells[m.pos-1].t;
   if(t==='chest'){const n=6+Math.floor(Math.random()*5);addCoins(n);sfx.coin();toast('宝箱：+'+n+' 金币');renderHUD()}
   else if(t==='rest'){const keys=['hint','skip','double'];const k=keys[Math.floor(Math.random()*3)];
@@ -387,42 +382,42 @@ function renderQuestion(){const q=qState.q;
   document.getElementById('q-text').textContent=q.a+' '+q.op+' '+q.b+' = ?';
   document.getElementById('q-msg').textContent=qState.second?'第二次机会，答对依然算通过':'';
   document.getElementById('q-msg').className='msg';
-  document.getElementById('q-next').classList.add('hidden');
+  ['hint','skip','double'].forEach(k=>{const t=document.getElementById('tool-'+k);
+    t.textContent=({hint:'提示',skip:'跳过',double:'双倍'}[k])+' ×'+(m.items[k]||0)});
   const box=document.getElementById('q-opts');box.innerHTML='';
   q.opts.forEach((v,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=v;
     b.onclick=()=>answer(v,b);box.appendChild(b)})}
+let autoTimer=null;
 function answer(v,btn){if(qState.locked)return;qState.locked=true;
   const q=qState.q,ok=v===q.ans,msg=document.getElementById('q-msg');
   const key=q.a+q.op+q.b;
   if(ok){btn.classList.add('right');sfx.ok();msg.textContent=qState.second?'答对啦！':'答对啦！+1 星'+(qState.doubleUsed?' ×2':'');
     msg.className='msg ok';m.stars+=qState.doubleUsed?2:1;saveMap();renderHUD();
     if(m.wrong[key]){m.wrong[key]--;if(m.wrong[key]<=0)delete m.wrong[key];saveMap()}
-    qState.result=true;showNext('继续')}
+    qState.result=true;autoTimer=setTimeout(advanceQuiz,950)}
   else{if(!qState.second){m.wrong[key]=(m.wrong[key]||0)+1;saveMap()}
     sfx.no();btn.classList.add('wrong');
     [...document.querySelectorAll('#q-opts .opt')].forEach(b=>{if(+b.textContent===q.ans)b.classList.add('right')});
     if(!qState.second){msg.textContent='再试一次，这次换个顺序';msg.className='msg no';
-      qState.second=true;showNext('再试一次')}
-    else{msg.textContent='这道题过了，继续走吧';msg.className='msg';qState.result=false;showNext('继续')}}}
-function showNext(label){document.getElementById('q-next').textContent=label;
-  document.getElementById('q-next').classList.remove('hidden')}
-function quizNext(){if(qState&&qState.second&&qState.result===undefined){
-    qState.result=false;qState.locked=false;qState.q.opts=shuffle([...qState.q.opts]);renderQuestion();return}
-  const st=qState;show('quiz-mask',false);qState=null;
+      qState.second=true;qState.locked=false;
+      autoTimer=setTimeout(()=>{if(qState){qState.q.opts=shuffle([...qState.q.opts]);renderQuestion()}},1300)}
+    else{msg.textContent='这道题过了，继续走吧';msg.className='msg';qState.result=false;
+      autoTimer=setTimeout(advanceQuiz,1000)}}}
+function advanceQuiz(){const st=qState;if(autoTimer){clearTimeout(autoTimer);autoTimer=null}
+  show('quiz-mask',false);qState=null;
   if(st&&st.onDone)st.onDone(!!st.result);
-  else if(running&&m.pos<mapTotal())document.getElementById('map-tip').textContent='再掷一次，连对可以连着走'}
+  else if(running&&m.pos<mapTotal()){document.getElementById('map-tip').textContent='连对连走，自动掷骰中…';setTimeout(()=>{if(running&&!qState)rollDice()},260)}}
 
 function askQuiz(n,onDone){showQuiz(makeQ(),'算一算',onDone)}
 function askBoss(){let done=0;
   const next=()=>{if(done>=3){finish();return}
-    showQuiz(makeQ(),'Boss 挑战 · 第 '+(done+1)+'/3 题',()=>{done++;setTimeout(next,260)})};
+    showQuiz(makeQ(),'Boss 挑战 · 第 '+(done+1)+'/3 题',()=>{done++;setTimeout(next,180)})};
   next()}
 function useItem(kind){if(!qState){toast('落到题目格才能用哦');return}
   if(!(m.items[kind]>0)){toast('没有这张卡了');return}
   m.items[kind]--;saveMap();
   if(kind==='double'){qState.doubleUsed=true;toast('双倍卡已启用');renderHUD();return}
-  if(kind==='skip'){qState.onDone&&qState.onDone(false);show('quiz-mask',false);qState=null;
-    toast('跳过成功');document.getElementById('map-tip').textContent='继续掷骰子';return}
+  if(kind==='skip'){qState.result=false;toast('跳过成功');advanceQuiz();return}
   if(kind==='hint'){const wrongBtns=[...document.querySelectorAll('#q-opts .opt')]
     .filter(b=>+b.textContent!==qState.q.ans&&!b.classList.contains('gone'));
     if(wrongBtns.length)wrongBtns[rnd(wrongBtns.length)].classList.add('gone');
